@@ -36,4 +36,10 @@ class DriverRideController {
     void cancel(@PathVariable UUID rideId) {
         rideService.cancel(rideId, currentUserProvider.getUserId());
     }
+
+    @PostMapping("/rides/{rideId}/complete")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void complete(@PathVariable UUID rideId) {
+        rideService.complete(rideId, currentUserProvider.getUserId());
+    }
 }

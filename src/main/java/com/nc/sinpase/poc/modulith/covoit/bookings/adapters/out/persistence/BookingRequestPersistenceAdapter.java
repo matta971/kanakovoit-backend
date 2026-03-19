@@ -38,6 +38,12 @@ class BookingRequestPersistenceAdapter implements BookingRequestRepository {
         return repo.findByRideId(rideId).stream().map(this::toDomain).toList();
     }
 
+    @Override
+    public Optional<BookingRequest> findOldestPendingForRide(UUID rideId) {
+        return repo.findFirstByRideIdAndStatusOrderByRequestedAtAsc(rideId, "REQUESTED")
+                .map(this::toDomain);
+    }
+
     private BookingRequestJpaEntity toJpa(BookingRequest b) {
         BookingRequestJpaEntity e = new BookingRequestJpaEntity();
         e.setId(b.getId());

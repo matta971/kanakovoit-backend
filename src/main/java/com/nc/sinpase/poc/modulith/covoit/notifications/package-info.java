@@ -1,6 +1,6 @@
 @ApplicationModule(
-        displayName = "Notifications — listeners d'événements (mock log)",
-        allowedDependencies = {"rides", "bookings"}
+        displayName = "Notifications — envoi de notifications aux utilisateurs",
+        allowedDependencies = {"rides", "bookings", "alerts"}
 )
 package com.nc.sinpase.poc.modulith.covoit.notifications;
 

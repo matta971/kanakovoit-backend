@@ -60,6 +60,18 @@ class RidePersistenceAdapter implements RideRepository {
         return repo.findByDriverId(driverId).stream().map(this::toDomain).toList();
     }
 
+    @Override
+    public List<Ride> findScheduledWithDepartureTimeBefore(Instant cutoff) {
+        return repo.findByStatusAndDepartureTimeBefore("SCHEDULED", cutoff)
+                .stream().map(this::toDomain).toList();
+    }
+
+    @Override
+    public List<Ride> findScheduledDepartingBetween(Instant from, Instant to) {
+        return repo.findByStatusAndDepartureTimeBetween("SCHEDULED", from, to)
+                .stream().map(this::toDomain).toList();
+    }
+
     private RideJpaEntity toJpa(Ride ride) {
         RideJpaEntity e = new RideJpaEntity();
         e.setId(ride.getId());

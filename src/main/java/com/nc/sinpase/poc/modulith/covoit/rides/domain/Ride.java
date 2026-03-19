@@ -69,6 +69,17 @@ public class Ride {
         updatedAt = Instant.now();
     }
 
+    public void complete(UUID byDriverId) {
+        if (!driverId.equals(byDriverId)) {
+            throw new ForbiddenException("Only the driver can complete a ride");
+        }
+        if (status != RideStatus.SCHEDULED) {
+            throw new IllegalStateException("Only SCHEDULED rides can be completed");
+        }
+        status = RideStatus.COMPLETED;
+        updatedAt = Instant.now();
+    }
+
     public void reserveSeat() {
         assertBookable();
         if (availableSeats <= 0) {
@@ -88,6 +99,9 @@ public class Ride {
     public void assertBookable() {
         if (status == RideStatus.CANCELED) {
             throw new RideNotBookableException("ride is canceled");
+        }
+        if (status == RideStatus.COMPLETED) {
+            throw new RideNotBookableException("ride is completed");
         }
         if (!departureTime.isAfter(Instant.now())) {
             throw new RideNotBookableException("departure time has passed");

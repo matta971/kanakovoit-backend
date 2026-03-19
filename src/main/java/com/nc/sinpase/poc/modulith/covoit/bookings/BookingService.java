@@ -81,6 +81,12 @@ public class BookingService {
         }
         save(booking);
         eventPublisher.publishEvent(new BookingCanceledEvent(booking.getId(), booking.getRideId(), booking.getPassengerId(), wasAccepted));
+
+        if (wasAccepted) {
+            bookingRepository.findOldestPendingForRide(booking.getRideId())
+                    .ifPresent(next -> eventPublisher.publishEvent(
+                            new WaitlistSlotAvailableEvent(booking.getRideId(), next.getPassengerId(), next.getId())));
+        }
     }
 
     @Transactional(readOnly = true)

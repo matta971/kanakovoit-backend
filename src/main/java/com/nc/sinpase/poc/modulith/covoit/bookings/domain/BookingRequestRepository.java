@@ -13,4 +13,6 @@ public interface BookingRequestRepository {
     List<BookingRequest> findByPassengerId(UUID passengerId);
 
     List<BookingRequest> findByRideId(UUID rideId);
+
+    Optional<BookingRequest> findOldestPendingForRide(UUID rideId);
 }

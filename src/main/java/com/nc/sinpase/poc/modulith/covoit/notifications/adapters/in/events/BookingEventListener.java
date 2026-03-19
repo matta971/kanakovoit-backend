@@ -4,37 +4,47 @@ import com.nc.sinpase.poc.modulith.covoit.bookings.BookingAcceptedEvent;
 import com.nc.sinpase.poc.modulith.covoit.bookings.BookingCanceledEvent;
 import com.nc.sinpase.poc.modulith.covoit.bookings.BookingRejectedEvent;
 import com.nc.sinpase.poc.modulith.covoit.bookings.BookingRequestedEvent;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.nc.sinpase.poc.modulith.covoit.notifications.NotificationService;
+import com.nc.sinpase.poc.modulith.covoit.rides.RideCapacityPort;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
+
+import java.util.UUID;
 
 @Component
 class BookingEventListener {
 
-    private static final Logger log = LoggerFactory.getLogger(BookingEventListener.class);
+    private final NotificationService notificationService;
+    private final RideCapacityPort rideCapacityPort;
+
+    BookingEventListener(NotificationService notificationService, RideCapacityPort rideCapacityPort) {
+        this.notificationService = notificationService;
+        this.rideCapacityPort = rideCapacityPort;
+    }
 
     @ApplicationModuleListener
     void on(BookingRequestedEvent event) {
-        log.info("[NOTIFICATION] Booking requested: bookingId={} rideId={} passenger={}",
-                event.bookingRequestId(), event.rideId(), event.passengerId());
+        UUID driverId = rideCapacityPort.getDriverId(event.rideId());
+        notificationService.notifyUser(driverId, "Nouvelle demande de réservation",
+                "Un passager souhaite rejoindre votre trajet");
     }
 
     @ApplicationModuleListener
     void on(BookingAcceptedEvent event) {
-        log.info("[NOTIFICATION] Booking accepted: bookingId={} rideId={} passenger={}",
-                event.bookingRequestId(), event.rideId(), event.passengerId());
+        notificationService.notifyUser(event.passengerId(), "Réservation acceptée",
+                "Votre réservation a été acceptée");
     }
 
     @ApplicationModuleListener
     void on(BookingRejectedEvent event) {
-        log.info("[NOTIFICATION] Booking rejected: bookingId={} rideId={} passenger={}",
-                event.bookingRequestId(), event.rideId(), event.passengerId());
+        notificationService.notifyUser(event.passengerId(), "Réservation refusée",
+                "Votre réservation a été refusée");
     }
 
     @ApplicationModuleListener
     void on(BookingCanceledEvent event) {
-        log.info("[NOTIFICATION] Booking canceled: bookingId={} rideId={} passenger={} wasAccepted={}",
-                event.bookingRequestId(), event.rideId(), event.passengerId(), event.wasAccepted());
+        UUID driverId = rideCapacityPort.getDriverId(event.rideId());
+        notificationService.notifyUser(driverId, "Réservation annulée",
+                "Une réservation a été annulée");
     }
 }

@@ -14,4 +14,8 @@ public interface RideRepository {
     List<Ride> search(String from, String to, Instant dateFrom, Instant dateTo);
 
     List<Ride> findByDriverId(UUID driverId);
+
+    List<Ride> findScheduledWithDepartureTimeBefore(Instant cutoff);
+
+    List<Ride> findScheduledDepartingBetween(Instant from, Instant to);
 }

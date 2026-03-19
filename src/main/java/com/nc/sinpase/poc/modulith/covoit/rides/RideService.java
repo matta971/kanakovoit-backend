@@ -63,6 +63,14 @@ public class RideService implements RideCapacityPort {
         eventPublisher.publishEvent(new RideCanceledEvent(ride.getId(), ride.getDriverId()));
     }
 
+    public void complete(UUID rideId, UUID byDriverId) {
+        Ride ride = rideRepository.findById(rideId)
+                .orElseThrow(() -> new RideNotFoundException(rideId));
+        ride.complete(byDriverId);
+        save(ride);
+        eventPublisher.publishEvent(new RideCompletedEvent(ride.getId(), ride.getDriverId()));
+    }
+
     // --- RideCapacityPort ---
 
     @Override
